@@ -13,6 +13,5 @@ export const useProduct = (productId: string) => {
         },
         enabled: !!productId,
     });
-
     return result;
 };
