@@ -94,3 +94,103 @@ export async function createPaymentIntent(req, res) {
     }
 }
 
+export async function handleWebhook(req, res) {
+    const sig = req.headers["stripe-signature"];
+    let event;
+
+    try {
+        event = stripe.webhooks.constructEvent(req.body, sig, ENV.STRIPE_WEBHOOK_SECRET);
+    } catch (err) {
+        console.error("Webhook signature verification failed:", err.message);
+        return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    if (event.type === "payment_intent.succeeded") {
+        const paymentIntent = event.data.object;
+
+        console.log("Payment succeeded:", paymentIntent.id);
+
+        try {
+            const { userId, clerkId, orderItems, shippingAddress, totalPrice } = paymentIntent.metadata;
+
+            // Check if order already exists (prevent duplicates orders)
+            const existingOrder = await Order.findOne({ "paymentResult.id": paymentIntent.id });
+            if (existingOrder) {
+                console.log("Order already exists for payment:", paymentIntent.id);
+                return res.json({ received: true });
+            }
+
+            // create order mongo DB
+            const order = await Order.create({
+                user: userId,
+                clerkId,
+                orderItems: JSON.parse(orderItems),
+                shippingAddress: JSON.parse(shippingAddress),
+                paymentResult: {
+                    id: paymentIntent.id,
+                    status: "succeeded",
+                },
+                totalPrice: parseFloat(totalPrice),
+            });
+
+            // update product stock
+            const items = JSON.parse(orderItems);
+            for (const item of items) {
+                await Product.findByIdAndUpdate(item.product, {
+                    $inc: { stock: -item.quantity },
+                });
+            }
+
+            console.log("Order created successfully:", order._id);
+        } catch (error) {
+            console.error("Error creating order from webhook:", error);
+            return res.status(500).json({
+                error: "Webhook processing failed",
+            });
+        }
+    }
+
+    res.json({ received: true });
+}
+
+// E-commerce Payment Flow
+// 1. Customer Checkout
+//    The customer sends the selected products and shipping address to the backend.
+
+// 2. Backend Validation
+//    The server validates the products, prices, and available stock.
+
+// 3. Stripe Customer
+//    The server retrieves the existing Stripe customer or creates a new one.
+
+// 4. Payment Intent
+//    The server creates a PaymentIntent and receives the clientSecret.
+
+// 5. Frontend Payment
+//    The React Native app uses the clientSecret to confirm the payment through the Stripe SDK.
+
+// 6. Stripe Webhook
+//    Stripe sends a notification to the server confirming that the payment was successful.
+
+// 7. Create Order
+//    The server creates an order in MongoDB and deducts the purchased quantities from the inventory.
+
+
+
+// React Native
+//     |
+//     | POST / create - payment - intent
+//     v
+// Node.js Backend
+//      |
+//      | Creates PaymentIntent
+//      v
+//   Stripe
+//      |
+//      | Returns clientSecret
+//      v
+// React Native
+//      |
+//      | Confirm payment using Stripe SDK
+//      v
+// Stripe processes payment
