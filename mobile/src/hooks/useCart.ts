@@ -71,4 +71,4 @@ const useCart = () => {
         isClearing: clearCartMutation.isPending,
     };
 };
-export default useCart;
+export default useCart; 
