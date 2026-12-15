@@ -4,8 +4,6 @@ import { useAuth, useUser } from "@clerk/expo";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { router } from "expo-router";
-
 const MENU_ITEMS = [
     { id: 1, icon: "person-outline", title: "Edit Profile", color: "#3B82F6", action: "/profile" },
     { id: 2, icon: "list-outline", title: "Orders", color: "#10B981", action: "/orders" },
