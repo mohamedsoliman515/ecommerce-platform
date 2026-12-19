@@ -15,8 +15,19 @@ import reviewRoutes from "./routes/review.route.js";
 import cartRoutes from "./routes/cart.route.js";
 import paymentRoutes from "./routes/payment.route.js";
 
-
 const app = express();
+
+app.use(
+  "/api/payment",
+  (req, res, next) => {
+    if (req.originalUrl === "/api/payment/webhook") {
+      express.raw({ type: "application/json" })(req, res, next);
+    } else {
+      express.json()(req, res, next);
+    }
+  },
+  paymentRoutes
+);
 
 app.use(express.json());
 app.use(clerkMiddleware());
@@ -34,10 +45,6 @@ app.use("/api/orders", orderRoutes)
 app.use("/api/products", productRoutes)
 app.use("/api/reviews", reviewRoutes)
 app.use("/api/cart", cartRoutes)
-app.use("/api/payment", paymentRoutes)
-
-
-
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ message: "Success" });
