@@ -8,8 +8,8 @@ import { useState } from "react";
 import { Address } from "@/types";
 
 import { Image } from "expo-image";
-import OrderSummary from "@/components/UI/OrderSummary";
-import AddressSelectionModal from "@/components/UI/AddressSelectionModal";
+import OrderSummary from "@/components/ui/OrderSummary";
+import AddressSelectionModal from "@/components/ui/AddressSelectionModal";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 

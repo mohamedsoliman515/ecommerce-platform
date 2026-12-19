@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import useDebounce from '@/hooks/useDebounce';
 import { Image } from "expo-image";
 import useProducts from "@/hooks/useProducts";
-import ProductsGrid from '@/components/UI/ProductsGrid';
+import ProductsGrid from '@/components/ui/ProductsGrid';
 
 
 const CATEGORIES = [

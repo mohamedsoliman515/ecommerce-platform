@@ -1,6 +1,6 @@
-import AddressCard from "@/components/UI/AddressCard";
-import AddressesHeader from "@/components/UI/AddressesHeader";
-import AddressFormModal from "@/components/UI/AddressFormModal";
+import AddressCard from "@/components/ui/AddressCard";
+import AddressesHeader from "@/components/ui/AddressesHeader";
+import AddressFormModal from "@/components/ui/AddressFormModal";
 import SafeScreen from "@/components/layout/SafeScreen";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useAddresses } from "@/hooks/useAddresses";
